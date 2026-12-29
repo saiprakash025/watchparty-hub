@@ -31,3 +31,8 @@ body {
   .auth-page { flex-direction: column; gap: 16px; }
   .auth-page::before { width: 100%; }
 }
+
+.chip { margin: 2px; padding: 4px 10px; border: 1px solid #ffffff33; border-radius: 99px; background: #ffffff14; color: #f8fafc; cursor: pointer; }
+.chip:disabled { cursor: default; }
+.reactions { padding: 6px 10px; }
+.wake { margin: 0; padding: 8px; background: #78350f; color: #fff; }

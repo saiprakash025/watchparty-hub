@@ -128,6 +128,7 @@ export default function RoomPage() {
     });
 
     socket.on('members_update', setMembers);
+    socket.on('reaction', ({ emoji, username }) => setNotice(`${username} reacted ${emoji}`));
     socket.on('host_assigned', ({ isHost = true }) => setIsHost(isHost));
 
     socket.on('chat_message', (msg) =>
@@ -155,6 +156,7 @@ export default function RoomPage() {
       socket.off('video_update');
       socket.off('host_assigned');
       socket.off('members_update');
+      socket.off('reaction');
       socket.disconnect();
     };
   }, [id, user]);
@@ -303,7 +305,17 @@ export default function RoomPage() {
           <div style={styles.chatHeader}>
             <h3 style={styles.chatTitle}>💬 Live Chat</h3>
             <p style={styles.members}>
-              {members.members.map((n) => (n === members.host ? `👑 ${n}` : n)).join(', ')}
+              {members.members.map((n) => (
+                <button
+                  key={n}
+                  className="chip"
+                  disabled={!isHost || n === user.username}
+                  title={isHost && n !== user.username ? `Make ${n} the host` : undefined}
+                  onClick={() => socket.emit('transfer_host', { username: n })}
+                >
+                  {n === members.host ? `👑 ${n}` : n}
+                </button>
+              ))}
             </p>
           </div>
 
@@ -342,6 +354,15 @@ export default function RoomPage() {
               </div>
             ))}
             <div ref={chatEndRef} />
+          </div>
+
+          <div className="reactions">
+            {['👍', '😂', '😮', '❤️'].map((emoji) => (
+              <button key={emoji} className="chip" onClick={() => socket.emit('reaction', { emoji })}>
+                {emoji}
+              </button>
+            ))}
+            {!isHost && <button className="chip" onClick={applyRemote}>Tap to sync</button>}
           </div>
 
           <form onSubmit={sendMessage} style={styles.chatForm}>

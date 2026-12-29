@@ -48,6 +48,7 @@ const io = new Server(server, { cors: corsOptions, maxHttpBufferSize: 1e4 });
 const liveRooms = new Map();
 const MAX_CHAT_LENGTH = 500;
 const MAX_HISTORY = 100;
+const REACTIONS = ['👍', '😂', '😮', '❤️'];
 
 // Every socket must present a valid login token; identity comes only from it.
 io.use(async (socket, next) => {
@@ -261,6 +262,22 @@ io.on('connection', (socket) => {
     info.playback.position = position;
     info.playback.updatedAt = Date.now();
     publishPlayback(socket, roomId, info);
+  });
+
+  on('transfer_host', ({ username }) => {
+    const info = hostedRoom(socket);
+    if (!info) return;
+    const next = [...info.users].find(([sid, u]) => sid !== socket.id && u.username === username);
+    if (!next) return;
+    info.host = next[0];
+    socket.emit('host_assigned', { isHost: false });
+    io.to(info.host).emit('host_assigned', { isHost: true });
+    emitMembers(socket.roomId, info);
+  });
+
+  on('reaction', ({ emoji }) => {
+    if (!socket.roomId || !REACTIONS.includes(emoji) || !canSendChat(socket.id)) return;
+    io.to(socket.roomId).emit('reaction', { emoji, username: socket.data.user.username });
   });
 
   on('leave_room', () => removeFromRoom(socket));
