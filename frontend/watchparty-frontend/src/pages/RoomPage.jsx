@@ -232,6 +232,17 @@ export default function RoomPage() {
           </div>
         </div>
         <div style={styles.headerRight}>
+          {room?.code && (
+            <button
+              className="chip"
+              onClick={() => navigator.clipboard
+                .writeText(`${window.location.origin}/join/${room.code}`)
+                .then(() => setNotice('Invite link copied'))
+                .catch(() => setNotice('Could not copy the link'))}
+            >
+              Copy invite link
+            </button>
+          )}
           {isHost && <span style={styles.statusText}>👑 You are the host</span>}
           <span style={{
             ...styles.statusDot,

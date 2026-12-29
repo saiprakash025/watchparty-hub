@@ -8,6 +8,14 @@ export default function Dashboard() {
   const { user, logout } = useAuth();
 
   const [rooms, setRooms] = useState([]);
+  const goTo = useNavigate();
+  useEffect(() => {
+    const next = sessionStorage.getItem('wph_next');
+    if (!next) return;
+    sessionStorage.removeItem('wph_next');
+    goTo(next, { replace: true });
+  }, [goTo]);
+
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [joinCode, setJoinCode] = useState('');
