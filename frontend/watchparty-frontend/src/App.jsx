@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import WakeNotice from './WakeNotice';
 import RoomPage from './pages/RoomPage';
 
 function PrivateRoute({ children }) {
@@ -13,6 +14,7 @@ function PrivateRoute({ children }) {
 export default function App() {
   return (
     <AuthProvider>
+      <WakeNotice />
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />

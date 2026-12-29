@@ -36,6 +36,7 @@ app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 1));
 
 app.use(cors(corsOptions));
 app.use(express.json());
+app.get('/health', (req, res) => res.json({ ok: true }));
 app.use('/api/', apiLimiter);
 
 app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
