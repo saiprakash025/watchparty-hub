@@ -29,13 +29,13 @@ export default function Register() {
       await register(formData);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed');
+      setError(err.response?.data?.error || 'Registration failed');
     }
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
+    <div className="auth-page" style={styles.container}>
+      <div className="auth-card" style={styles.card}>
         <h1 style={styles.title}>WatchParty Hub</h1>
         <p style={styles.subtitle}>Create your account and start hosting watch rooms.</p>
 
@@ -45,6 +45,7 @@ export default function Register() {
           <input
             type="text"
             name="username"
+            aria-label="Username"
             placeholder="Enter username"
             value={formData.username}
             onChange={handleChange}
@@ -54,6 +55,7 @@ export default function Register() {
           <input
             type="email"
             name="email"
+            aria-label="Email"
             placeholder="Enter email"
             value={formData.email}
             onChange={handleChange}
@@ -63,6 +65,7 @@ export default function Register() {
           <input
             type="password"
             name="password"
+            aria-label="Password"
             placeholder="Enter password"
             value={formData.password}
             onChange={handleChange}

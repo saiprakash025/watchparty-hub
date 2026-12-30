@@ -69,6 +69,8 @@ Create a `.env` file in the `backend/` directory:
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
+CORS_ORIGINS=http://localhost:5173
+TRUST_PROXY=1
 ```
 
 Start the backend server:
@@ -93,7 +95,7 @@ npm install
 Create a `.env` file in the `frontend/watchparty-frontend/` directory (refer to `.env.example`):
 
 ```env
-VITE_API_URL=http://localhost:5000
+VITE_API_URL=http://localhost:5000/api
 ```
 
 Start the frontend dev server:
@@ -124,7 +126,9 @@ npm run dev
 
 ## 🔐 Authentication
 
-Authentication is handled using **JWT tokens** with **bcryptjs** for password hashing. Tokens are stored in cookies via `cookie-parser`.
+Authentication is handled using **JWT tokens** with **bcryptjs** for password hashing. The browser keeps the token in `sessionStorage` and sends it as a `Bearer` header (REST) and in the Socket.IO handshake.
+
+Live room state is held in one process's memory, so run a single backend instance (or add the Socket.IO Redis adapter and a shared store).
 
 ---
 

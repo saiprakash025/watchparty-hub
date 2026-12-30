@@ -6,7 +6,13 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     const stored = sessionStorage.getItem('wph_user');
-    return stored ? JSON.parse(stored) : null;
+    try {
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      sessionStorage.removeItem('wph_user');
+      sessionStorage.removeItem('wph_token');
+      return null;
+    }
   });
 
   const [token, setToken] = useState(() =>

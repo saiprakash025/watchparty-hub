@@ -8,6 +8,8 @@ export default function Dashboard() {
   const { user, logout } = useAuth();
 
   const [rooms, setRooms] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [newRoom, setNewRoom] = useState({
     name: '',
@@ -19,10 +21,16 @@ export default function Dashboard() {
     fetchRooms();
   }, []);
 
- const fetchRooms = async () => {
+ const fetchRooms = async (nextPage = 1) => {
   try {
-    const res = await api.get('/rooms');
-    setRooms(res.data);
+    const res = await api.get('/rooms', { params: { page: nextPage } });
+    setRooms((prev) => {
+      if (nextPage === 1) return res.data;
+      const seen = new Set(prev.map((r) => r._id));
+      return [...prev, ...res.data.filter((r) => !seen.has(r._id))];
+    });
+    setPage(nextPage);
+    setHasMore(res.data.length === 20);
   } catch (err) {
     if (err.response?.status === 401) {
       logout();
@@ -40,7 +48,7 @@ export default function Dashboard() {
       navigate(`/rooms/${res.data._id}`, { state: { room: res.data } });
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.message || 'Could not create room');
+      alert(err.response?.data?.error || 'Could not create room');
     }
   };
 
@@ -49,10 +57,11 @@ export default function Dashboard() {
 
     try {
       const res = await api.post('/rooms/join', { code: joinCode });
-      navigate(`/rooms/${res.data._id}`, { state: { room: res.data } });
+      const { room } = res.data;
+      navigate(`/rooms/${room._id}`, { state: { room } });
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.message || 'Could not join room');
+      alert(err.response?.data?.error || 'Could not join room');
     }
   };
 
@@ -62,7 +71,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div style={styles.page}>
+    <div className="dash-page" style={styles.page}>
       <header style={styles.navbar}>
         <div>
           <h2 style={{ margin: 0 }}>WatchParty Hub</h2>
@@ -74,7 +83,7 @@ export default function Dashboard() {
       </header>
 
       <main style={styles.main}>
-        <section style={styles.hero}>
+        <section className="dash-hero" style={styles.hero}>
           <h1 style={styles.heroTitle}>Create or join a watch room</h1>
           <p style={styles.heroText}>
             Host a movie night, invite friends, and chat in real-time while watching together.
@@ -82,11 +91,12 @@ export default function Dashboard() {
         </section>
 
         <section style={styles.grid}>
-          <div style={styles.card}>
+          <div className="dash-card" style={styles.card}>
             <h3>Create Room</h3>
             <form onSubmit={handleCreateRoom} style={styles.form}>
               <input
                 type="text"
+                aria-label="Room name"
                 placeholder="Room name"
                 value={newRoom.name}
                 onChange={(e) =>
@@ -96,6 +106,7 @@ export default function Dashboard() {
               />
 
               <select
+                aria-label="Room mood"
                 value={newRoom.mood}
                 onChange={(e) =>
                   setNewRoom((prev) => ({ ...prev, mood: e.target.value }))
@@ -128,11 +139,12 @@ export default function Dashboard() {
             </form>
           </div>
 
-          <div style={styles.card}>
+          <div className="dash-card" style={styles.card}>
             <h3>Join by Code</h3>
             <form onSubmit={handleJoinByCode} style={styles.form}>
               <input
                 type="text"
+                aria-label="Room code"
                 placeholder="Enter room code"
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
@@ -153,7 +165,7 @@ export default function Dashboard() {
           ) : (
             <div style={styles.roomList}>
               {rooms.map((room) => (
-                <div key={room._id} style={styles.roomCard}>
+                <div key={room._id} className="dash-card" style={styles.roomCard}>
                   <div>
                     <h4 style={{ marginBottom: '6px' }}>{room.name}</h4>
                     <p style={styles.roomMeta}>
@@ -172,6 +184,11 @@ export default function Dashboard() {
                 </div>
               ))}
             </div>
+          )}
+          {hasMore && (
+            <button onClick={() => fetchRooms(page + 1)} style={styles.secondaryBtn}>
+              Load more
+            </button>
           )}
         </section>
       </main>

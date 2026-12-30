@@ -1,0 +1,33 @@
+/* !important is needed to override the existing inline styles. */
+body {
+  background: radial-gradient(1000px 600px at 10% -10%, #4c1d9566, transparent),
+    radial-gradient(900px 600px at 100% 100%, #0e749066, transparent), #0b1020;
+  background-attachment: fixed;
+  color-scheme: dark;
+}
+#root { width: 100%; border: 0; }
+.auth-page, .dash-page, .room-page { background: transparent !important; }
+.page-title, .dash-page h1, .dash-page h2, .dash-page h3, .dash-page h4,
+.auth-page h1, .room-page h2, .room-page h3 { color: #f8fafc; }
+
+.auth-page { gap: 48px; flex: 1; }
+.auth-page::before, .dash-hero::after {
+  content: '';
+  aspect-ratio: 12 / 7;
+  background: url('/cinema.svg') center / contain no-repeat;
+}
+.auth-page::before { width: min(600px, 48vw); }
+.auth-card, .dash-card {
+  background: #1e293bcc !important;
+  border: 1px solid #ffffff1a;
+  backdrop-filter: blur(10px);
+}
+.dash-hero { display: flex; flex-direction: column; align-items: center; }
+.dash-hero::after { width: min(520px, 100%); }
+.dash-page button:hover, .auth-page button:hover, .room-page button:not(:disabled):hover { filter: brightness(1.15); }
+.screen-art { width: min(480px, 90%); }
+
+@media (max-width: 768px) {
+  .auth-page { flex-direction: column; gap: 16px; }
+  .auth-page::before { width: 100%; }
+}

@@ -8,6 +8,14 @@ const apiLimiter = rateLimit({
 });
 
 
+// Stricter limit for password attempts; successful requests are not counted.
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  message: { error: 'Too many attempts, please try again in 15 minutes.' }
+});
+
 const socketChatLimit = new Map();
 
 const canSendChat = (socketId) => {
@@ -27,4 +35,6 @@ const canSendChat = (socketId) => {
   return record.count <= 5;
 };
 
-module.exports = { apiLimiter, canSendChat };
+const forgetChatLimit = (socketId) => socketChatLimit.delete(socketId);
+
+module.exports = { apiLimiter, authLimiter, canSendChat, forgetChatLimit };
