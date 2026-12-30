@@ -1,144 +1,87 @@
-# watchparty-hub
+# WatchParty Hub
 
-A real-time watch party application that lets users create and join watch sessions together. Built with a React frontend and a Node.js/Express backend, communicating over WebSockets via Socket.IO.
+Watch YouTube together: synced playback, live chat and reactions in shared rooms.
 
-## 🌐 Live Demo
+**Live app:** https://watchparty-hub.vercel.app
+The backend may sleep when idle, so the first visit can take about a minute.
 
-| | Link |
+## Features
+
+- Register and log in (bcrypt password hashing, JWT)
+- Public and private rooms, join by code or invite link
+- Synced play, pause and seek, controlled by the host
+- Host handover, member list, live chat and reactions
+- Resume position saved in MongoDB
+- Input validation, authenticated sockets and rate limiting
+
+## Tech stack
+
+| Part | Tools |
 |---|---|
-| **Frontend** | [watchparty-hub.vercel.app](https://watchparty-hub.vercel.app/login) |
-| **Backend** | [watchparty-hub.onrender.com](https://watchparty-hub.onrender.com) |
+| Frontend | React, Vite, React Router, Socket.IO client, YouTube IFrame API |
+| Backend | Node.js, Express, Socket.IO, Mongoose |
+| Database | MongoDB Atlas |
+| Hosting | Vercel (frontend), Render (backend) |
 
----
+## How sync works
 
-## 🚀 Tech Stack
+The host's player reports play, pause and seek events to the server. The server checks that the sender is the host, stores the state and sends it to the other viewers. People who join late receive the current position.
 
-### Frontend
-- **React 19** with React Router DOM v7
-- **Vite** – fast development build tool
-- **Socket.IO Client** – real-time communication
-- **Axios** – HTTP requests
+## Run locally
 
-### Backend
-- **Node.js** with **Express 5**
-- **Socket.IO** – WebSocket server
-- **MongoDB** via **Mongoose**
-- **JWT** – authentication
-- **bcryptjs** – password hashing
-- **express-rate-limit** – rate limiting
-- **dotenv** – environment variable management
+Needs Node.js 22 or newer and a MongoDB connection string.
 
----
-
-## 📁 Project Structure
-
-```
-watchparty-hub/
-├── backend/
-│   ├── server.js         # Express + Socket.IO server entry point
-│   ├── src/              # Routes, controllers, models, middleware
-│   └── package.json
-└── frontend/
-    └── watchparty-frontend/
-        ├── src/          # React components, pages, hooks
-        ├── public/
-        ├── index.html
-        └── package.json
+```bash
+git clone https://github.com/saiprakash025/watchparty-hub.git
+cd watchparty-hub
 ```
 
----
-
-## ⚙️ Getting Started
-
-### Prerequisites
-- Node.js (v18+)
-- MongoDB instance (local or Atlas)
-
----
-
-### Backend Setup
+Backend:
 
 ```bash
 cd backend
 npm install
-```
-
-Create a `.env` file in the `backend/` directory:
-
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-CORS_ORIGINS=http://localhost:5173
-TRUST_PROXY=1
-```
-
-Start the backend server:
-
-```bash
-# Development (with auto-reload)
+cp .env.example .env   # then fill in the values
 npm run dev
-
-# Production
-npm start
 ```
 
----
-
-### Frontend Setup
+Frontend, in a second terminal:
 
 ```bash
 cd frontend/watchparty-frontend
 npm install
-```
-
-Create a `.env` file in the `frontend/watchparty-frontend/` directory (refer to `.env.example`):
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Start the frontend dev server:
-
-```bash
+cp .env.example .env
 npm run dev
 ```
 
----
+Set these values so the two parts find each other:
 
-## 🛠️ Available Scripts
+- `backend/.env`: `PORT=5050`
+- `frontend/watchparty-frontend/.env`: `VITE_API_URL=http://localhost:5050/api`
 
-### Backend
-| Script | Description |
-|--------|-------------|
-| `npm start` | Start server with Node |
-| `npm run dev` | Start server with Nodemon (auto-reload) |
+The backend runs on http://localhost:5050. Open the app at http://localhost:5173.
 
-### Frontend
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start Vite dev server |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build |
-| `npm run lint` | Run ESLint |
+## Environment variables
 
----
+| Name | Where | Purpose |
+|---|---|---|
+| `PORT` | backend | Server port |
+| `MONGO_URI` | backend | MongoDB connection string |
+| `JWT_SECRET` | backend | Signs login tokens |
+| `CORS_ORIGINS` | backend | Allowed frontend addresses, comma-separated |
+| `TRUST_PROXY` | backend | Number of reverse proxies in front of the server |
+| `VITE_API_URL` | frontend | Backend address ending in `/api` |
 
-## 🔐 Authentication
+## Tests
 
-Authentication is handled using **JWT tokens** with **bcryptjs** for password hashing. The browser keeps the token in `sessionStorage` and sends it as a `Bearer` header (REST) and in the Socket.IO handshake.
+```bash
+cd backend
+npm test
+```
 
-Live room state is held in one process's memory, so run a single backend instance (or add the Socket.IO Redis adapter and a shared store).
+The tests replace the database calls, so MongoDB is not needed.
 
----
+## Limitations
 
-## 🌐 Deployment
-
-- **Frontend** is deployed on **Vercel**: [watchparty-hub.vercel.app](https://watchparty-hub.vercel.app/login)
-- **Backend** is deployed on **Render**: [watchparty-hub.onrender.com](https://watchparty-hub.onrender.com)
-
----
-
-## 📄 License
-
-ISC
+- Some browsers block autoplay; viewers can use "Tap to sync".
+- API rate limits are counted per server instance.
