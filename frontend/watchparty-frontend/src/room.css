@@ -1,0 +1,13 @@
+/* Inline styles set the desktop layout, so these overrides need !important. */
+@media (max-width: 768px) {
+  .room-header { flex-wrap: wrap; gap: 8px; padding: 12px !important; }
+  .room-body { flex-direction: column; height: auto !important; }
+  .room-chat {
+    width: 100% !important;
+    height: 60vh;
+    border-left: none !important;
+    border-top: 1px solid #1e293b;
+  }
+  .room-video { padding: 10px !important; }
+  .room-video .player { min-height: 220px !important; aspect-ratio: 16 / 9; }
+}

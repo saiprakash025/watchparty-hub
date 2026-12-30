@@ -1,11 +1,9 @@
 import { io } from 'socket.io-client';
+import { SERVER_URL } from './api/config';
 
-const baseURL =
-  import.meta.env.MODE === 'development'
-    ? 'http://localhost:5000'
-    : 'https://watchparty-hub.onrender.com';
-
-export const socket = io(baseURL, {
+export const socket = io(SERVER_URL, {
   autoConnect: false,
-  withCredentials: true
+  withCredentials: true,
+  // Read on every (re)connect so a new login is picked up.
+  auth: (cb) => cb({ token: sessionStorage.getItem('wph_token') })
 });

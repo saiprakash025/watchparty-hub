@@ -16,13 +16,13 @@ export default function Login() {
       await login({ emailOrUsername, password });
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please try again.');
+      setError(err.response?.data?.error || 'Login failed. Please try again.');
     }
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
+    <div className="auth-page" style={styles.container}>
+      <div className="auth-card" style={styles.card}>
         <h1 style={styles.title}>WatchParty Hub</h1>
         <p style={styles.subtitle}>Sign in to your account.</p>
 
@@ -31,6 +31,7 @@ export default function Login() {
         <form onSubmit={handleSubmit} style={styles.form}>
           <input
             style={styles.input}
+            aria-label="Email or username"
             placeholder="Email or username"
             value={emailOrUsername}
             onChange={(e) => setEmailOrUsername(e.target.value)}
@@ -39,6 +40,7 @@ export default function Login() {
           <input
             style={styles.input}
             type="password"
+            aria-label="Password"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
