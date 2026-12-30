@@ -36,3 +36,16 @@ body {
 .chip:disabled { cursor: default; }
 .reactions { padding: 6px 10px; }
 .wake { margin: 0; padding: 8px; background: #78350f; color: #fff; }
+
+/* Titles: the global line height was smaller than the text, so wrapped lines overlapped. */
+.auth-page h1 {
+  margin: 0 0 8px !important;
+  font-size: clamp(26px, 7vw, 32px) !important;
+  line-height: 1.25 !important;
+  letter-spacing: normal !important;
+  text-align: center;
+}
+.dash-page h1 {
+  line-height: 1.25 !important;
+  letter-spacing: normal !important;
+}
